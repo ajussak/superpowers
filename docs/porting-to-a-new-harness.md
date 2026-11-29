@@ -688,6 +688,7 @@ it. Distribution differs per harness ecosystem — find yours:
 | External marketplace fork, synced by script | Codex | `scripts/sync-to-codex-plugin.sh` rsyncs the tracked plugin files into a separate fork repo and opens a PR. Read its include/exclude list so you ship the right tree (it deliberately drops repo-internal dirs and other harnesses' dotdirs). |
 | Git-URL extension install | Gemini, Kimi Code, OpenCode | Users install from a git URL (`gemini extensions install …`; Kimi Code `/plugins install …`; an `opencode.json` `plugin` array entry). Document the exact command. |
 | Package-manifest fields | pi | Declared through fields in the repo-root `package.json`; users install via the harness's package command. |
+| Plugin directory (git clone) | Mistral Vibe Code | Users clone the repo into `~/.vibe/plugins/superpowers` (user scope, every session) or `./.vibe/plugins/superpowers` (trusted project folders). Vibe reads the root `plugin.json` (Agent Plugins 1.0 — it takes precedence over the foreign markers), `skills/`, and `ai.mistral.vibe/hooks.toml`; `/reload-plugins` or a fresh session picks up changes. |
 | Git-URL plugin install + marketplace | Antigravity (`agy`) | Users run `agy plugin install https://github.com/obra/superpowers`. agy reads `.antigravity-plugin/plugin.json`, whose Marketplace fields (`displayName`, `logo`, `suggestedPrompts`, `version`, `author`) also drive the Antigravity Marketplace listing. Without that manifest, agy falls back to importing `gemini-extension.json`. |
 
 Then:
@@ -811,6 +812,7 @@ Use this as the live index; when in doubt, read the files, not this table.
 | Kimi Code | `.kimi-plugin/plugin.json` | manifest `sessionStart.skill` loads `using-superpowers` | inline `skillInstructions` in manifest | `tests/kimi/` | marketplace or `/plugins install` GitHub URL |
 | OpenCode | `.opencode/plugins/superpowers.js` (root `package.json` `main` for package installs; root `index.js` re-export for the V2 directory form) | in-process: `config` hook registers skills dir; `experimental.chat.messages.transform` (V1) / `session.hook` on `context`/`compaction`/`generate` (V2) injects user message | inline in `superpowers.js` | `tests/opencode/` | `opencode.json` `plugin` (V1) / `plugins` (V2) git URL |
 | pi | `.pi/extensions/superpowers.ts` | in-process: package manifest registers skills; `context` event injects user message; lifecycle-flag + compaction-aware | `piToolMapping()` inline **and** `references/pi-tools.md` | `tests/pi/` | repo-root `package.json` fields |
+| Mistral Vibe Code | root `plugin.json` (Agent Plugins 1.0 — takes precedence over the foreign markers) + `ai.mistral.vibe/hooks.toml` | plugin `session_start` hook → `hooks/run-hook.cmd session-start` with `PLUGIN_ROOT` set (`hook_specific_output.additional_context`) | `references/vibe-tools.md` | `tests/vibe/`, `tests/hooks/` | clone into `~/.vibe/plugins/superpowers` (or `./.vibe/plugins/`), then `/reload-plugins` |
 
 ## Appendix B — Gotchas that have bitten porters
 
