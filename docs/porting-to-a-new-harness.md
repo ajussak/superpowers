@@ -688,6 +688,7 @@ it. Distribution differs per harness ecosystem — find yours:
 | External marketplace fork, synced by script | Codex | `scripts/sync-to-codex-plugin.sh` rsyncs the tracked plugin files into a separate fork repo and opens a PR. Read its include/exclude list so you ship the right tree (it deliberately drops repo-internal dirs and other harnesses' dotdirs). |
 | Git-URL extension install | Gemini, Kimi Code, OpenCode | Users install from a git URL (`gemini extensions install …`; Kimi Code `/plugins install …`; an `opencode.json` `plugin` array entry). Document the exact command. |
 | Package-manifest fields | pi | Declared through fields in the repo-root `package.json`; users install via the harness's package command. |
+| Plugin directory (git clone) | Mistral Vibe Code | Users clone the repo into `~/.vibe/plugins/superpowers` (user scope, every session) or `./.vibe/plugins/superpowers` (trusted project folders). Vibe reads the root `plugin.json` (Agent Plugins 1.0 — it takes precedence over the foreign markers), `skills/`, and `ai.mistral.vibe/hooks.toml`; `/reload-plugins` or a fresh session picks up changes. |
 | Git-URL plugin install + marketplace | Antigravity (`agy`) | Users run `agy plugin install https://github.com/obra/superpowers`. agy reads `.antigravity-plugin/plugin.json`, whose Marketplace fields (`displayName`, `logo`, `suggestedPrompts`, `version`, `author`) also drive the Antigravity Marketplace listing. Without that manifest, agy falls back to importing `gemini-extension.json`. |
 
 Then:

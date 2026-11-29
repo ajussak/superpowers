@@ -126,4 +126,12 @@ vibe_wrapper="$(env -i PATH="${PATH:-}" HOME="$TEST_ROOT/home" PLUGIN_ROOT="$REP
 check_hook_shape "run-hook.cmd with PLUGIN_ROOT dispatches to the Vibe shape" \
     "$vibe_wrapper"
 
+# Vibe spawns hooks with a UTF-8 JSON session payload on stdin and reads the
+# response from stdout. Mimic that contract: payload in, exit 0, same shape out.
+vibe_payload='{"session_id":"test","hook_event_name":"session_start","source":"startup","cwd":"/tmp","transcript_path":"/tmp/t.jsonl","agent_name":"ask","model":"mistral-medium-3.5"}'
+vibe_stdin="$(printf '%s' "$vibe_payload" | env -i PATH="${PATH:-}" HOME="$TEST_ROOT/home" PLUGIN_ROOT="$REPO_ROOT" \
+    bash "$REPO_ROOT/hooks/run-hook.cmd" session-start)"
+check_hook_shape "session_start hook ignores its stdin payload and still emits the Vibe shape" \
+    "$vibe_stdin"
+
 echo "All Vibe plugin tests passed"
